@@ -1,8 +1,10 @@
 """
-    From a terminal opened in the root project folder, call py -m build.build_pipeline
+    From a terminal opened in the root project folder, call py -m build.build_pipeline --items --icons
 """
 
-from build.items_db.build_itemsdb import parseItems
+from build.items_db.db_01_setup import setup_db
+from build.items_db.db_02_parseItems import parseItems
+from build.items_db.db_03_parseProgressionsStats import parseProgressionsStats
 from build.items_icons.build_itemicons import parseIcons
 
 import logging
@@ -37,38 +39,63 @@ formatter = logging.Formatter(
 )
 
 # --------------------
-# ITEMSDB
+# ITEMS
 # --------------------
 
 if cli_args.items is True:
 
-    print('Executing itemsdb step...')
+    # --------------------
+    # DATABASE
+    # --------------------
+    path_to_db = setup_db('lotro-csp.db')
 
-    if os.path.exists(LOGS_DIR / 'itemsdb_build.log'):
-        os.remove(LOGS_DIR / 'itemsdb_build.log')
+    print('Started processing items...')
 
-    itemsdb_file_handler = logging.FileHandler(LOGS_DIR / 'itemsdb_build.log')
+    if os.path.exists(LOGS_DIR / 'build_items.log'):
+        os.remove(LOGS_DIR / 'build_items.log')
 
-    itemsdb_file_handler.setLevel(logging.INFO)
-    itemsdb_file_handler.setFormatter(formatter)
+    items_file_handler = logging.FileHandler(LOGS_DIR / 'build_items.log')
+    items_file_handler.setLevel(logging.INFO)
+    items_file_handler.setFormatter(formatter)
 
-    logger_itemsdb = logging.getLogger('build.items_db.build_itemsdb')
-    logger_itemsdb.addHandler(itemsdb_file_handler)
+    logger_itemsdb = logging.getLogger('build.items_db.db_02_parseItems')
+    logger_itemsdb.addHandler(items_file_handler)
 
-    parseItems(count = cli_args.items_count)
+    parseItems(
+        path_to_db = path_to_db,
+        count = cli_args.items_count
+    )
+
+    # --------------------
+    # PROGRESSIONS & STATS
+    # --------------------
+
+    if os.path.exists(LOGS_DIR / 'build_items_stats.log'):
+        os.remove(LOGS_DIR / 'build_items_stats.log')
+
+    progressions_handler = logging.FileHandler(LOGS_DIR / 'build_items_stats.log')
+    progressions_handler.setLevel(logging.INFO)
+    progressions_handler.setFormatter(formatter)
+
+    logger_progressions = logging.getLogger('build.items_db.db_03_parseProgressionsStats')
+    logger_progressions.addHandler(progressions_handler)
+    
+    parseProgressionsStats(
+        path_to_db = path_to_db
+    )
 
 # --------------------
-# ITEMS_ICONS
+# ICONS
 # --------------------
 
 if cli_args.icons is True:
 
     print('Executing icons step...')
 
-    if os.path.exists(LOGS_DIR / 'icons_build.log'):
-        os.remove(LOGS_DIR / 'icons_build.log')
+    if os.path.exists(LOGS_DIR / 'build_icons.log'):
+        os.remove(LOGS_DIR / 'build_icons.log')
 
-    icons_file_handler = logging.FileHandler(LOGS_DIR / 'icons_build.log')
+    icons_file_handler = logging.FileHandler(LOGS_DIR / 'build_icons.log')
 
     icons_file_handler.setLevel(logging.INFO)
     icons_file_handler.setFormatter(formatter)

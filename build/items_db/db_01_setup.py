@@ -18,9 +18,8 @@ def setup_db(db_filename:str) -> Path:
     """
     
     db_file_loc = DATA_DIR / db_filename
-    schema_file_loc = BUILD_SCRIPTS_ITEMS_DIR / 'schema.sql'
+    schema_file_loc = BUILD_SCRIPTS_ITEMS_DIR / 'sql/schema.sql'
     
-    # destroy existing database
     if os.path.exists(db_file_loc):
         os.remove(db_file_loc)
 
@@ -41,4 +40,4 @@ def setup_db(db_filename:str) -> Path:
     return db_file_loc
 
 if __name__ == '__main__':
-    setup_db('lotro-csp.db')
+    setup_db('lotro-csp.db', replace = True)
