@@ -40,25 +40,25 @@ def parse_slot(item) -> str:
             return 'WRIST'
         case _:
             if item.get('category') == 'ESSENCE':
-                return 'ESSENCE'
+                match item.get('type'):
+                    case "18":
+                        return 'WAR'
+                    case "19":
+                        return 'BACK'
+                    case "20":
+                        return 'NECK'
+                    case "22":
+                        return 'PRIMARY'
+                    case "23":
+                        return 'VITAL'
+                    case "1":
+                        return 'BASIC'
             else:
                 return item.get('slot')
 
 def parse_type(item) -> str:
     if item.get('category') == 'ESSENCE':
-        match item.get('type'):
-            case "18":
-                return 'WAR'
-            case "19":
-                return 'BACK'
-            case "20":
-                return 'NECK'
-            case "22":
-                return 'PRIMARY'
-            case "23":
-                return 'VITAL'
-            case "1":
-                return 'BASIC'
+        return 'ESSENCE'
     elif item.get('armourType') is not None:
         return item.get('armourType')
     elif item.get('weaponType') is not None:
