@@ -61,7 +61,7 @@ In the end, I created two tables in SQLite, `items` and `progressions`.
 | id         | display_name                     | name_normalized                  | icon                             | slot    | quality      | base_level | type    | stats_at_base_level                                        | progression_ids                                                                           | essences     |
 |------------|----------------------------------|----------------------------------|----------------------------------|---------|--------------|------------|---------|------------------------------------------------------------|-------------------------------------------------------------------------------------------|--------------|
 | 1879518147 | Heavy Ordâkhai Ring              | Heavy Ordakhai Ring              | 1093043478-1090519043-1091947416 | FINGER  | RARE         | 567        | JEWELRY | {"Might":2768,"Resist":6700,"TacMit":7458,"Vitality":3095} | {"Vitality": 1879347271, "Might": 1879211573, "TacMit": 1879215079, "Resist": 1879210165} | {"BASIC": 1} |
-| 1879522562 | Unsettling Onyx Necklace Setting | Unsettling Onyx Necklace Setting | 1093069927-1090519044            | NECK | INCOMPARABLE | 555        | ESSENCE    | {"CritHit":16637,"TacMit":6598}                            | {"CritHit": 1879211605, "TacMit": 1879215079}                                             | {}           |
+| 1879522562 | Unsettling Onyx Necklace Setting | Unsettling Onyx Necklace Setting | 1093069927-1090519044            | NECK | INCOMPARABLE | 555        | ESSENCE    | {"CritHit":16637,"TacMit":-6598}                            | {"CritHit": 1879211605, "TacMit": -1879215079}                                             | {}           |
 |            |                                  |                                  |                                  |         |              |            |         |                                                            |                                                                                           |              |
 
 ## Progressions table preview
@@ -88,7 +88,16 @@ Furthermore, I save both 1/ calculated stats after interpolation at the item's b
 
 Funnily, I did end up using the JSON columns. My naive way of parsing item stats was for each item to loop over its stats and then loop over the progressions XML file until the ID was found. This was taking ~15min to go through 149k items. Linear interpolation was handled by `numpy` because I was lazy and wanted quick results.
 
-Subsequently I rewrote this step (including the linear interpolation) in SQLite. I know I will eventually need to abstract the interpolation to be able to serve recalculated item stats at the user's given item level, but this is a problem for future me.
+Subsequently I rewrote this step (also moving the interpolation to SQLite) as follows:
+- processing the items only loops through their XML file and saves the output into an intermediary table, it does not deal with progressions at all on this stage. There may be an optimization path where I do not insert each item in the DB individually as it is processed, but rather wait and bulk insert them all when the loop is finished
+- I take the unique progression IDs from the intermediary table and extract them from the XML file into the `progressions` table
+- the interpolation SQLite script joins the two tables, performs the interpolation (explained below), saves the result into the final `items` table, and deletes the intermediary table
+
+This change brought the runtime from ~15min down to 5-6min (4-5min for the items extraction, 1min for interpolation).
+
+I know I will eventually need to abstract the interpolation to be able to serve recalculated item stats at the user's given item level, but this is a problem for future me.
+
+How the interpolation works is as follows.
 
 First, we explode each item from a single row to as many rows as stats it has.
 
@@ -114,7 +123,13 @@ on stats.value = progs.id
  from progr_points_per_stat ppps, json_each(ppps.points) pt_vals
  ```
  
-  We compute the next tuple via `lead`, and apply the interpolation. Finally, a simple filter `where base_level >= x0 and base_level < x1` gives us again as many rows as there are stats on the item. This will be packaged into a dictionary by calling `json_group_object()` to bring us back to a single row per item.
+  We compute the next tuple via `lead` since we need it in the interpolation formula
+  
+  ```
+  y0 + (base_level - x0) * (y1 - y0) / (x1 - x0)
+  ```
+
+  Finally, a simple filter `where base_level >= x0 and base_level < x1` gives us again as many rows as there are stats on the item. This will be packaged into a dictionary by calling `json_group_object()` to bring us back to a single row per item.
 
 |     id     | display_name | base_level |   stat   |  x0  |  y0  |  x1  |   y1  | interpolated_val |
 |:----------:|:------------:|:----------:|:--------:|:----:|:----:|:----:|:-----:|:--------:|
@@ -122,6 +137,10 @@ on stats.value = progs.id
 | 1879049579 | Balanin      | 50         | Resist   | 50.0 | 90.0 | 79.0 | 270.0 | 90       |
 | 1879049579 | Balanin      | 50         | Vitality | 50.0 | 7.0  | 60.0 | 10.0  | 7        |
 
+
+Some items can have negative stats - see the second example under the "Items table preview" title above. In the XML file this is handled by a flag (OPERATOR=SUBSTRACT) attached to the specific stat. My first instinct was to carry it over as a separate column in my `items` table, thus duplicating the entire progression_ids column for the sake of saving the signs.
+
+However, there were only a few hundred relevant cases of items with negative stat contributions, plus there is no real variety of operators - only plus and minus - to necessitate its own separate column. I decided it was easier to just save the prrogression ID with a negative sign and then handle this in the join and in the computation of the final stat value.
 
 For the build pipeline, I saved my schemas in a `.sql` file as simple `CREATE TABLE` statements which are read and executed during DB set-up. Then
 

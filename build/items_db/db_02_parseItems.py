@@ -131,8 +131,19 @@ def parseItems(path_to_db: str, count: int | None = None):
             if idb_stat_name in stats_to_process:
                 # this is the best time to convert the stat names to the uniform style that we want
                 mapped_stat_name = [map['calcstat'] for stat_display_name, map in stat_names_map.items() if map['itemsdb'] == idb_stat_name][0]
+
+                # some stats can have negative effects stored in an OPERATOR attribute as SUBSTRACT
+                operator = stat.get('operator')
+
+                if operator is None:
+                    multiplier = 1
+                elif operator == 'SUBSTRACT':
+                    multiplier = -1
+                else:
+                    multiplier = 1
+                    logger.warning(f'{item.get('key')} - {item.get('name')} - unknown OPERATOR for stat {stat.get('name')}.')
     
-                item_dict['progression_ids'][mapped_stat_name] = int(progrID)
+                item_dict['progression_ids'][mapped_stat_name] = int(progrID)*multiplier
 
         if len(item_dict['progression_ids']) == 0:
             logger.warning(f'{item.get('key')} - {item.get('name')} - no stats were processed.')
