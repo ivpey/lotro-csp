@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="{{ url_for('static', filename = 'css/tooltip.css') }}">
+<div id="item-tooltip" hidden>
+    <div>
+        <div class="tt-item-header">
+            <img class="tt-item-border">
+            <img class="tt-item-icon">
+            <span class = "tt-item-name"></span>
+        </div>
+        <div class="tt-item-meta">
+            <p>Item Level: <span class="tt-item-level"></span></p>
+            <p class="tt-item-type"></p>
+        </div>
+        <ul class="tt-item-stats"></ul>
+        <ul class="tt-item-essences"></ul>
+    </div>
+</div>
+<script type="module" src="{{ url_for('static', filename = 'js/tooltip.js')}}"></script>

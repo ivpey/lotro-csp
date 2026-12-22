@@ -1,0 +1,74 @@
+#item-tooltip {
+    position: fixed;
+    background-color: black;
+    color: white;
+    max-width: 225px;
+    padding: 10px;
+}
+
+#item-tooltip > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#item-tooltip ul {
+    list-style: none;
+    margin: 0px;
+    padding: 0px;
+    color: lime;
+}
+#item-tooltip p {
+    margin: 0px;
+}
+#item-tooltip img {
+    width: 32px;
+    height: 32px;
+}
+
+#item-tooltip .tt-item-header {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    position: relative;
+}
+#item-tooltip .essence-default .tt-item-header {
+    color: grey;
+    align-items: center;
+}
+
+#item-tooltip .tt-item-name {
+    font-variant: small-caps;
+}
+.tt-item-quality-UNCOMMON {
+    color: rgb(255, 255, 0) !important;
+}
+.tt-item-quality-RARE {
+    color: rgb(139, 0, 139) !important;
+}
+.tt-item-quality-INCOMPARABLE {
+    color: cyan !important;
+}
+.tt-item-quality-LEGENDARY {
+    color: orange !important;
+}
+
+#item-tooltip .tt-item-border {
+    position: fixed;
+}
+/* we want to be able to use the same rendering function for both "outside" item and "inside" essence */
+#item-tooltip .tt-item-border:not(.tt-item-essences .tt-item-border) {
+    display: none;
+}
+
+#item-tooltip .tt-item-essences {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#item-tooltip .tt-item-essences > li {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
