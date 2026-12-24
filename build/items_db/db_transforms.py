@@ -44,7 +44,7 @@ def parse_slot(item) -> str:
                     case "18":
                         return 'WAR'
                     case "19":
-                        return 'BACK'
+                        return 'CLOAK'
                     case "20":
                         return 'NECK'
                     case "22":
