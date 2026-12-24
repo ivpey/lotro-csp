@@ -1,43 +1,57 @@
-#item-tooltip {
+#item-tooltip,
+#ui-experiment {
     position: fixed;
     background-color: black;
     color: white;
     max-width: 225px;
     padding: 10px;
+    z-index: 11;
 }
 
-#item-tooltip > div {
+#ui-experiment {
+    position: unset;
+    z-index: 9;
+}
+
+#item-tooltip > div,
+#ui-experiment > div {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-#item-tooltip ul {
+#item-tooltip ul,
+#ui-experiment ul {
     list-style: none;
     margin: 0px;
     padding: 0px;
     color: lime;
 }
-#item-tooltip p {
+#item-tooltip p,
+#ui-experiment p {
     margin: 0px;
 }
-#item-tooltip img {
+#item-tooltip img,
+#ui-experiment img {
     width: 32px;
     height: 32px;
 }
 
-#item-tooltip .tt-item-header {
+#item-tooltip .tt-item-header,
+#ui-experiment .tt-item-header {
     display: flex;
     flex-direction: row;
     gap: 5px;
     position: relative;
 }
-#item-tooltip .essence-default .tt-item-header {
+#item-tooltip .essence-default .tt-item-header,
+#ui-experiment .essence-default .tt-item-header {
     color: grey;
     align-items: center;
 }
 
-#item-tooltip .tt-item-name {
+#item-tooltip .tt-item-name,
+#ui-experiment .tt-item-name {
     font-variant: small-caps;
 }
 .tt-item-quality-UNCOMMON {
@@ -53,22 +67,49 @@
     color: orange !important;
 }
 
-#item-tooltip .tt-item-border {
-    position: fixed;
+#item-tooltip .tt-item-border,
+#ui-experiment .tt-item-border {
+    position: absolute;
 }
 /* we want to be able to use the same rendering function for both "outside" item and "inside" essence */
-#item-tooltip .tt-item-border:not(.tt-item-essences .tt-item-border) {
+#item-tooltip .tt-item-border:not(.tt-item-essences .tt-item-border),
+#ui-experiment .tt-item-border:not(.tt-item-essences .tt-item-border) {
     display: none;
 }
 
-#item-tooltip .tt-item-essences {
+#item-tooltip .tt-item-essences,
+#ui-experiment .tt-item-essences {
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
 
-#item-tooltip .tt-item-essences > li {
+#item-tooltip .tt-item-essences > li,
+#ui-experiment .tt-item-essences > li {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    position: relative;
+}
+
+.essence-close {
+    background-color: red;
+    position: absolute;
+    border-radius: 20px;
+    right: 0;
+}
+.essence-close img {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+.essence-default .essence-close {
+    display: none;
+}
+
+#stats-next-to-item {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 25px;
 }

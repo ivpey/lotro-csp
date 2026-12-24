@@ -18,9 +18,9 @@ import unicodedata
 import logging
 
 from build.items_db.db_transforms import parse_essence_slot, parse_slot, parse_type
-from stat_names_map import stat_names_map
+from data.py.stat_names_map import stat_names_map
 
-from config import SRC_DIR
+from data.py.config import SRC_DIR
 
 logger = logging.getLogger(__name__)
 

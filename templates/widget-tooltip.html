@@ -14,4 +14,25 @@
         <ul class="tt-item-essences"></ul>
     </div>
 </div>
-<script type="module" src="{{ url_for('static', filename = 'js/tooltip.js')}}"></script>
+
+<template id="single-essence-template">
+    <li data-action="setActiveEssenceSlot" data-slot="BASIC" data-idx="0">
+        <div class="essence-body">
+            <div class="tt-item-header">
+                <img class="tt-item-border">
+                <img class="tt-item-icon">
+                <span class="tt-item-name"></span>
+            </div>
+            <ul class="tt-item-stats"></ul>
+        </div>
+        <div class="essence-close">
+            <img data-action="removeSlottedEssence">
+        </div>
+    </li>
+</template>
+
+<script type="module">
+    import {Tooltip} from "{{ url_for('static', filename = 'js/tooltip.js')}}"
+
+    const tooltip = new Tooltip(document.getElementById('app'));
+</script>

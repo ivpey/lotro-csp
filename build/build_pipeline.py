@@ -10,7 +10,7 @@ from build.items_icons.build_itemicons import parseIcons
 import logging
 import os
 
-from config import LOGS_DIR
+from data.py.config import LOGS_DIR
 
 import argparse
 

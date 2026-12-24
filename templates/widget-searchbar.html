@@ -4,4 +4,21 @@
         <ul id="search-results" hidden></ul>
     </div>
 </div>
-<script type="module" src="{{ url_for('static', filename = 'js/widget-searchbar.js') }}"></script>
+
+<script type="module">
+    import {debounce, getSearchResults, renderSearchResults} from "{{ url_for('static', filename = 'js/component-searchbar.js') }}"
+
+    document.getElementById('searchbar').addEventListener(
+        'keyup',
+        debounce(
+            (e) => {
+                getSearchResults({
+                    'item_name': e.target.value
+                }).then(response => {
+                    renderSearchResults(response);
+                })
+            },
+            500
+        )
+    );
+</script>

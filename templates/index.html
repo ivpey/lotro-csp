@@ -2,10 +2,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>LOTRO Character Stat Panel</title>
     <link rel="stylesheet" href="{{ url_for('static', filename = 'css/style.css') }}">
     <script>
-        const STATIC_URL = "{{ url_for('static', filename='') }}";
+        const _environment = 'prod';
+        const STATIC_URL = _environment === 'dev' ? "{{ url_for('static', filename='') }}" : 'https://lotro-csp-icons.pages.dev';
     </script>
 </head>
 <body id="app">
@@ -20,20 +21,35 @@
             In egestas augue eu velit lobortis iaculis. Aenean venenatis, leo et dapibus consequat, mauris tellus ultricies purus, in tincidunt orci ligula sit amet erat. Nunc eu tristique lacus. Donec rhoncus metus ut vehicula sagittis. Donec eget aliquam leo. Nulla sed eros gravida, eleifend nisl vitae, sagittis lacus. Etiam nec nibh sit amet leo gravida euismod. Nulla facilisi. Maecenas gravida est sed massa consequat faucibus. Praesent semper tincidunt sem, ac iaculis odio viverra sed. Pellentesque bibendum vulputate eros ut hendrerit. Fusce id lacus aliquet, consequat erat vitae, laoreet est. Mauris lacus erat, dictum sit amet malesuada ut, consectetur vel ligula.
             </p>
             <p>
-            Vivamus sollicitudin urna nec lacinia blandit. Sed neque ipsum, dictum at finibus et, consectetur quis leo. Etiam a tempus orci, pulvinar iaculis lorem. Quisque condimentum interdum sapien eget viverra. Mauris lobortis nec massa at pretium. Duis quis velit tincidunt, blandit elit luctus, mattis nunc. Aenean pretium euismod felis, id aliquet odio maximus nec. Aenean ac est et velit convallis varius. In volutpat, ligula quis vehicula pharetra, metus odio fermentum erat, at pellentesque arcu mi ac justo. Vivamus et felis urna.
-            </p>
-            <p>
-            Etiam odio sapien, porttitor ut sodales in, placerat sit amet nisi. Donec ullamcorper tortor sit amet ipsum porta, et sollicitudin odio aliquam. Nulla commodo risus eget turpis efficitur, et aliquet urna commodo. Proin venenatis purus lacus, a viverra augue convallis ac. Pellentesque in vestibulum est. Fusce gravida odio id odio consectetur, id ultrices ipsum luctus. Curabitur accumsan, elit at sodales ultricies, metus libero efficitur dui, sit amet fringilla leo velit vitae risus. Curabitur enim justo, bibendum at malesuada eget, convallis in purus. Nunc suscipit elit vitae velit congue, ultricies tincidunt dui rhoncus. Vestibulum a maximus sem. Praesent varius magna vitae elit ultricies placerat. Ut gravida dignissim augue, quis rutrum velit placerat id.
-            </p>
-            <p>
-            Pellentesque quis dolor libero. Integer euismod augue rutrum, mattis dolor sed, pellentesque mi. Proin faucibus ullamcorper tortor, ac molestie elit placerat non. Nunc lobortis pretium nunc eu consectetur. Etiam non tortor bibendum, ultricies mi eu, cursus elit. Proin in nisi sapien. Nullam eu suscipit leo. Suspendisse vitae lacus in justo posuere interdum sit amet a nisl.
-            </p>
-            <p>
-            Pellentesque sed congue lorem. Donec nisl lorem, efficitur sed elementum ac, vulputate pharetra purus. Curabitur posuere arcu nec nibh volutpat, vitae pulvinar elit porttitor. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed porta dapibus turpis ac varius. Vivamus velit dolor, congue vel mattis sit amet, viverra in massa. In dapibus metus facilisis tincidunt volutpat. Nam et sapien orci. Etiam luctus ac est suscipit fermentum. Cras eget mi eget sapien mollis porttitor. Aenean dignissim eros ac ex posuere, ut dapibus ligula elementum. Vivamus dapibus egestas libero, in bibendum quam.
-            </p>
-            <p>
             Vestibulum ullamcorper metus vitae eros accumsan hendrerit. Nulla porttitor dictum nisl. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec dictum porta orci, vel bibendum odio molestie id. Donec ultrices tempus purus, vel cursus ipsum eleifend eu. Quisque sagittis blandit purus. Proin viverra ornare ipsum, id iaculis mi laoreet quis. Proin sodales sapien quis sollicitudin tristique.
             </p>
+
+            <h1>Item playground:</h1>
+            
+            <p class="how-to-use">In the search bar, type an item name and click one of the results. An item preview will appear below this text.</p>
+            <p class="how-to-use">If the chosen item has essence slots, clicking one of them will update the search results with a list of applicable essences.</p>
+            <p class="how-to-use">Clicking on an essence from the search results will slot it and recalculate the item stats to the right of the preview.</p>
+            <p class="how-to-use">Stat derivations are applied for a Rune-Keeper at level 160.</p>
+
+            <div id="stats-next-to-item">
+                <div id="ui-experiment" {{ 'hidden' if active_item is none }}>
+                    <div>
+                        <div class="tt-item-header">
+                            <img class="tt-item-border">
+                            <img class="tt-item-icon">
+                            <span class = "tt-item-name"></span>
+                        </div>
+                        <div class="tt-item-meta">
+                            <p>Item Level: <span class="tt-item-level"></span></p>
+                            <p class="tt-item-type"></p>
+                        </div>
+                        <ul class="tt-item-stats"></ul>
+                        <ul class="tt-item-essences"></ul>
+                    </div>
+                </div>
+                <pre id="active-item-derived-stats"></pre>
+            </div>
+
             <p>
             Ut cursus aliquet lorem, ac ullamcorper dui ullamcorper eu. Donec dictum massa leo, sed ornare eros sollicitudin lacinia. Donec lacinia magna ipsum. In quis tempor tortor. Nulla mollis, urna ut facilisis interdum, sem quam aliquam ante, at maximus urna nulla sit amet lacus. Nullam blandit suscipit orci, nec euismod purus maximus in. Suspendisse mattis orci sit amet accumsan porta. Mauris et placerat mi. In non est ac lectus feugiat mollis. Aliquam aliquet tincidunt lectus nec rhoncus. Etiam pellentesque vel magna quis dapibus. Morbi vel nisi sem. Nam et lobortis orci.
             </p>
@@ -77,5 +93,7 @@
     </div>
 
     {% include 'widget-tooltip.html' %}
+
+    <script type="module" src="{{ url_for('static', filename = 'js/ui-experiment.js')}}"></script>
 </body>
 </html>

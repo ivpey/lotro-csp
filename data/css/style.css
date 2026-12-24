@@ -20,10 +20,11 @@
     flex-flow: column;
     align-items: center;
 
-
     background-color: white;
     padding: 10px 0px;
     border-bottom: 1px solid #ddd;
+
+    z-index: 10;
 }
 
 #search-widget {
@@ -49,6 +50,7 @@
     border-bottom: 1px solid black;
     padding: 5px;
     background-color: white;
+    cursor: pointer;
 }
 #search-results > li:hover {
     background-color: lightblue;
@@ -57,4 +59,13 @@
 #searchbar:focus,
 #searchbar:active {
     outline: 1px solid blue;
+}
+
+
+li[data-action="setActiveEssenceSlot"] {
+    cursor: pointer;
+}
+
+.how-to-use {
+    color: red;
 }

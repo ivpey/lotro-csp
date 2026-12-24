@@ -19,7 +19,7 @@ import sqlite3
 from io import BytesIO
 from concurrent.futures import ThreadPoolExecutor
 
-from config import DATA_DIR
+from data.py.config import DATA_DIR
 
 logger = logging.getLogger(__name__)
 

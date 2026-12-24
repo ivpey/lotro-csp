@@ -2,7 +2,7 @@ import sqlite3
 import os
 from pathlib import Path
 
-from config import DATA_DIR, BUILD_SCRIPTS_ITEMS_DIR
+from data.py.config import DATA_DIR, BUILD_SCRIPTS_ITEMS_DIR
 
 def setup_db(db_filename:str) -> Path:
     """

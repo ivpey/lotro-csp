@@ -9,7 +9,7 @@ import json
 import logging
 from build.items_db.db_transforms import parse_essence_slot, parse_slot, parse_type
 
-from config import SRC_DIR, BUILD_SCRIPTS_ITEMS_DIR
+from data.py.config import SRC_DIR, BUILD_SCRIPTS_ITEMS_DIR
 
 logger = logging.getLogger(__name__)
 

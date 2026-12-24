@@ -1,6 +1,6 @@
 import { renderTooltip } from './renderers.js'
 
-class Tooltip {
+export class Tooltip {
     constructor(container) {
         /*
             events bubble up through the parents hierarchy and will eventually end up here in container,
@@ -115,5 +115,3 @@ class Tooltip {
         tt.style.top = y + "px";
     }
 }
-
-const tooltip = new Tooltip(document.getElementById('app'));
