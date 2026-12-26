@@ -6,7 +6,9 @@ globalThis.active_essence_slot = {
     slot_idx: null
 }
 
-fetch('/get_active_item')
+fetch('/active_item',{
+        method: 'GET'
+})
     .then(resp_data => {
         return resp_data.json();
     })
@@ -29,34 +31,36 @@ fetch('/get_active_item')
 
 const _ui_exp = document.getElementById('ui-experiment').cloneNode(true);
 
-/* set active item or slot essence in active slot */
+/* set active item or slot an essence in the active item */
 document.getElementById('app').addEventListener('mouseup', (event) => {
     const target = event.target.closest('[data-action]');
 
-    if (!target || target.dataset.action !== 'setActiveItem') return;
+    if (!target || target.dataset.action !== 'setActive') return;
 
     let _endpoint = '';
-    let _requestData = new FormData();
+    let _method = '';
 
     if (target.dataset.itemKind === 'ITEM') {
-
-        _endpoint = '/set_active_item';
-
-        _requestData.append('id', JSON.parse(target.dataset.itemInfo).itemid);
+        _endpoint = '/active_item';
+        _method = 'PUT';
     }
 
     if (target.dataset.itemKind === 'ESSENCE') {
-
-        _endpoint = '/set_active_essence';
-
-        _requestData.append('id', JSON.parse(target.dataset.itemInfo).itemid);
-        _requestData.append('slot_type', globalThis.active_essence_slot.slot_type);
-        _requestData.append('slot_idx', globalThis.active_essence_slot.slot_idx);
+        _endpoint = '/active_item/essence';
+        _method = 'PATCH';
     }
 
     fetch(_endpoint, {
-        method: 'POST',
-        body: _requestData
+        method: _method,
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            'id': JSON.parse(target.dataset.itemInfo).itemid,
+            'slot_type': globalThis.active_essence_slot.slot_type,
+            'slot_idx': globalThis.active_essence_slot.slot_idx
+        })
     })
         .then(resp_data => {
             return resp_data.json();
@@ -97,18 +101,20 @@ document.getElementById('app').addEventListener('mouseup', (event) => {
 
     if (!target || target.dataset.action !== 'removeSlottedEssence') return;
 
-    globalThis.active_essence_slot.id = null;
     globalThis.active_essence_slot.slot_type = target.closest('li').dataset.slot;
-    globalThis.active_essence_slot.idx = target.closest('li').dataset.idx;
+    globalThis.active_essence_slot.slot_idx = target.closest('li').dataset.idx;
 
-    let _requestData = new FormData();
-    _requestData.append('id', globalThis.active_essence_slot.id);
-    _requestData.append('slot_type', globalThis.active_essence_slot.slot_type);
-    _requestData.append('slot_idx', globalThis.active_essence_slot.idx);
-
-    fetch('/set_active_essence', {
-        method: 'POST',
-        body: _requestData
+    fetch('/active_item/essence', {
+        method: 'PATCH',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            'id': null,
+            'slot_type': globalThis.active_essence_slot.slot_type,
+            'slot_idx': globalThis.active_essence_slot.slot_idx
+        })
     })
         .then(resp_data => {
             return resp_data.json();

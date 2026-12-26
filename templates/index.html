@@ -5,8 +5,7 @@
     <title>LOTRO Character Stat Panel</title>
     <link rel="stylesheet" href="{{ url_for('static', filename = 'css/style.css') }}">
     <script>
-        const _environment = 'prod';
-        const STATIC_URL = _environment === 'dev' ? "{{ url_for('static', filename='') }}" : 'https://lotro-csp-icons.pages.dev';
+        const STATIC_URL = '{{ static_url }}';
     </script>
 </head>
 <body id="app">

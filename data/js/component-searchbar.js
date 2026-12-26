@@ -64,7 +64,7 @@ export function renderSearchResults(resultsJSON) {
             const _li = document.createElement('li');
             
             _li.dataset.hasTooltip = true;
-            _li.dataset.action = 'setActiveItem'
+            _li.dataset.action = 'setActive'
             _li.dataset.itemKind = item.itemtype === 'ESSENCE' ? 'ESSENCE' : 'ITEM';
             _li.dataset.itemInfo = JSON.stringify(item);
             
